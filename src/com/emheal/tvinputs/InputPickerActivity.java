@@ -1,0 +1,264 @@
+package com.emheal.tvinputs;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/**
+ * Full screen picker: centred INPUTS title, one wide glass row per HDMI input
+ * and a final row split into SETTINGS and START WITH.
+ */
+public class InputPickerActivity extends Activity {
+
+    private TextView startSub;
+    private View firstRow;
+    private boolean initialFocus;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setContentView(buildUi());
+        StartupService.ensure(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshStart();
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        if (!initialFocus && firstRow != null) {
+            initialFocus = true;
+            firstRow.requestFocus();
+        }
+    }
+
+    // ---------------------------------------------------------------- UI
+
+    private View buildUi() {
+        FrameLayout root = new FrameLayout(this);
+
+        ImageView bg = new ImageView(this);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        bg.setImageResource(R.drawable.wallpaper);
+        root.addView(bg, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        column.setPadding(0, dp(14), 0, 0);
+        root.addView(column, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        TextView title = new TextView(this);
+        title.setText("INPUTS");
+        title.setTextSize(14);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setLetterSpacing(0.34f);
+        title.setTextColor(0xE6FFFFFF);
+        title.setGravity(Gravity.CENTER);
+        title.setIncludeFontPadding(false);
+        column.addView(title);
+
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
+                dp(636), ViewGroup.LayoutParams.WRAP_CONTENT);
+        listLp.topMargin = dp(14);
+        column.addView(list, listLp);
+
+        firstRow = addRow(list, "HDMI 1", "XBOX", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                open(Hdmi1Activity.class);
+            }
+        });
+
+        addRow(list, "HDMI 2", "Apple TV", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                open(Hdmi2Activity.class);
+            }
+        });
+
+        addRow(list, "HDMI 3", "Nintendo Switch 2", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                open(Hdmi3Activity.class);
+            }
+        });
+
+        // final row: two halves, SETTINGS | START WITH
+        LinearLayout split = new LinearLayout(this);
+        split.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams splitLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
+        splitLp.topMargin = dp(38);
+        list.addView(split, splitLp);
+
+        View settings = half("Settings", "Fire TV settings", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSettings();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.rightMargin = dp(7);
+        split.addView(settings, lp);
+
+        View start = half("START WITH", "None", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showStartupDialog();
+            }
+        });
+        startSub = (TextView) start.getTag();
+        lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.leftMargin = dp(7);
+        split.addView(start, lp);
+
+        TextView hint = new TextView(this);
+        hint.setText("OK to select   •   BACK to close");
+        hint.setTextSize(12);
+        hint.setTextColor(0x59FFFFFF);
+        hint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(34);
+        column.addView(hint, hlp);
+
+        return root;
+    }
+
+    private View addRow(LinearLayout list, String title, String sub,
+                        View.OnClickListener click) {
+        LinearLayout row = row(title, sub, click, 26);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
+        lp.topMargin = dp(14);
+        list.addView(row, lp);
+        return row;
+    }
+
+    private View half(String title, String sub, View.OnClickListener click) {
+        return row(title, sub, click, 24);
+    }
+
+    private LinearLayout row(String title, String sub,
+                             View.OnClickListener click, int titleSp) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.row_item_selector);
+        row.setFocusable(true);
+        row.setClickable(true);
+        row.setPadding(dp(24), 0, dp(20), 0);
+        row.setOnClickListener(click);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(titleSp);
+        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTextColor(Color.WHITE);
+        t.setSingleLine(true);
+        texts.addView(t);
+
+        TextView s = new TextView(this);
+        s.setText(sub);
+        s.setTextSize(13);
+        s.setTextColor(0xB3FFFFFF);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(4);
+        texts.addView(s, slp);
+
+        row.addView(texts, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageView chevron = new ImageView(this);
+        chevron.setImageResource(R.drawable.ic_chevron);
+        row.addView(chevron, new LinearLayout.LayoutParams(dp(22), dp(22)));
+
+        row.setTag(s);
+        return row;
+    }
+
+    // ------------------------------------------------------------ actions
+
+    private void refreshStart() {
+        String v = Prefs.getStartup(this);
+        if (Prefs.NONE.equals(v)) {
+            startSub.setText("None");
+        } else {
+            startSub.setText(Prefs.labelFor(v));
+        }
+        startSub.setTextColor(Prefs.NONE.equals(v)
+                ? 0xB3FFFFFF : 0xFFFF7DBB);
+    }
+
+    private void showStartupDialog() {
+        StartupDialog d = new StartupDialog(this, new StartupDialog.Listener() {
+            @Override
+            public void onStartupChosen(String value) {
+                refreshStart();
+                StartupService.ensure(InputPickerActivity.this);
+                String msg = Prefs.NONE.equals(value)
+                        ? "Normal start"
+                        : "Starts on " + Prefs.labelFor(value) + " when the TV wakes";
+                Toast.makeText(InputPickerActivity.this, msg, Toast.LENGTH_SHORT).show();
+            }
+        });
+        d.show();
+    }
+
+    private void open(Class<?> target) {
+        try {
+            startActivity(new Intent(this, target));
+        } catch (Exception ignored) {
+            // input not available; stay in the picker
+        }
+    }
+
+    private void openSettings() {
+        try {
+            Intent i = new Intent();
+            i.setClassName("com.amazon.tv.launcher",
+                    "com.amazon.tv.launcher.ui.MainSettingsActivity");
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}
