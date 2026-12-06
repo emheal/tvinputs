@@ -14,6 +14,7 @@ public abstract class HdmiActivity extends Activity {
     public static volatile String CURRENT;
 
     private String inputId;
+    private TvView tv;
 
     protected abstract String inputId();
 
@@ -23,7 +24,7 @@ public abstract class HdmiActivity extends Activity {
         inputId = inputId();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        TvView tv = new TvView(this);
+        tv = new TvView(this);
         tv.setCallback(new TvView.TvInputCallback() {
             @Override
             public void onConnectionFailed(String id) {
@@ -33,20 +34,37 @@ public abstract class HdmiActivity extends Activity {
         setContentView(tv, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
-        tv.tune(inputId, TvContract.buildChannelUriForPassthroughInput(inputId));
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         CURRENT = inputId;
+        // Tune on every start so a screen that was stopped (sleep, Home) gets a
+        // fresh session instead of relying on a stale one.
+        tv.tune(inputId, TvContract.buildChannelUriForPassthroughInput(inputId));
     }
 
     @Override
     protected void onStop() {
+        // Drop the session as soon as the input leaves the screen. This keeps at
+        // most one live session per input; MediaTek otherwise hands the stream to
+        // an old session and the next tune shows nothing.
+        if (tv != null) {
+            tv.reset();
+        }
         if (inputId.equals(CURRENT)) {
             CURRENT = null;
         }
         super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tv != null) {
+            tv.reset();
+            tv = null;
+        }
+        super.onDestroy();
     }
 }

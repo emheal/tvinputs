@@ -26,6 +26,23 @@ Keystore: `<REPO>/release.jks`, alias `tvinputs`, store/key password
   one choice at a time, stored in SharedPreferences (`tv_inputs`).
 - `Hdmi1/2/3Activity` - host one passthrough input
   (`com.mediatek.tis/.HdmiInputService/HW2|HW3|HW4`) in a full-screen `TvView`.
+  The session is released in `onStop()` and re-tuned in `onStart()`.
+
+## Troubleshooting
+
+Symptom: an input shows a black / "no signal" screen even though it worked the
+first time, and the console is clearly on.
+
+Cause: every `TvView` must release its TvInput session (`TvView.reset()`) when it
+leaves the screen. MediaTek hands the video stream to the oldest live session on
+that input, so sessions leaked by closing/reopening an input make the next tune
+render nothing. Verify with:
+
+    adb shell dumpsys tv_input | grep -c 'HdmiInputService/HW2'
+
+It should be 1 while HDMI 1 is visible and 0 after leaving. The activity resets
+in `onStop()` for this reason - do not remove it.
+
 - `StartupService` - foreground service (min-importance notification) that
   listens for `ACTION_SCREEN_ON` and starts the chosen input ~1.2s later.
   Stops itself when the choice is NONE. Ignores the first 90s after a cold boot.
