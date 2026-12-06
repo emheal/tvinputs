@@ -62,8 +62,8 @@ public class InputPickerActivity extends Activity {
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        column.setPadding(0, dp(14), 0, 0);
+        column.setGravity(Gravity.CENTER);
+        column.setPadding(0, 0, 0, 0);
         root.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -81,8 +81,8 @@ public class InputPickerActivity extends Activity {
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
-                dp(636), ViewGroup.LayoutParams.WRAP_CONTENT);
-        listLp.topMargin = dp(14);
+                dp(540), ViewGroup.LayoutParams.WRAP_CONTENT);
+        listLp.topMargin = dp(18);
         column.addView(list, listLp);
 
         firstRow = addRow(list, "HDMI 1", "XBOX", new View.OnClickListener() {
@@ -110,8 +110,8 @@ public class InputPickerActivity extends Activity {
         LinearLayout split = new LinearLayout(this);
         split.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams splitLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
-        splitLp.topMargin = dp(38);
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(74));
+        splitLp.topMargin = dp(34);
         list.addView(split, splitLp);
 
         View settings = half("Settings", "Fire TV settings", new View.OnClickListener() {
@@ -139,13 +139,13 @@ public class InputPickerActivity extends Activity {
 
         TextView hint = new TextView(this);
         hint.setText("OK to select   •   BACK to close");
-        hint.setTextSize(12);
+        hint.setTextSize(11);
         hint.setTextColor(0x59FFFFFF);
         hint.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        hlp.topMargin = dp(34);
+        hlp.topMargin = dp(30);
         column.addView(hint, hlp);
 
         return root;
@@ -153,16 +153,16 @@ public class InputPickerActivity extends Activity {
 
     private View addRow(LinearLayout list, String title, String sub,
                         View.OnClickListener click) {
-        LinearLayout row = row(title, sub, click, 26);
+        LinearLayout row = row(title, sub, click, 24);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(74));
         lp.topMargin = dp(14);
         list.addView(row, lp);
         return row;
     }
 
     private View half(String title, String sub, View.OnClickListener click) {
-        return row(title, sub, click, 24);
+        return row(title, sub, click, 21);
     }
 
     private LinearLayout row(String title, String sub,
@@ -182,14 +182,14 @@ public class InputPickerActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(title);
         t.setTextSize(titleSp);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         t.setTextColor(Color.WHITE);
         t.setSingleLine(true);
         texts.addView(t);
 
         TextView s = new TextView(this);
         s.setText(sub);
-        s.setTextSize(13);
+        s.setTextSize(12);
         s.setTextColor(0xB3FFFFFF);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
