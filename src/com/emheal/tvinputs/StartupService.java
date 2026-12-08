@@ -27,23 +27,57 @@ public class StartupService extends Service {
     private static final long COLD_BOOT_GUARD_MS = 90000L;
 
     private static long lastFire;
+    private static volatile StartupService sInstance;
+    /** While the user is deliberately in the picker, do not auto-tune on wake. */
+    private static volatile long suppressUntil;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean registered;
+    private Runnable pendingFire;
 
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
-                handler.postDelayed(new Runnable() {
+                cancelPendingInternal();
+                pendingFire = new Runnable() {
                     @Override
                     public void run() {
+                        pendingFire = null;
                         fire();
                     }
-                }, 1200L);
+                };
+                handler.postDelayed(pendingFire, 1200L);
             }
         }
     };
+
+    /**
+     * Called only when the picker is deliberately opened (created or re-launched
+     * by the remote button / launcher). Cancels a pending wake auto-start and
+     * suppresses the next one briefly, so the button always wins even if the
+     * screen-on broadcast is delivered slightly later.
+     */
+    public static void pickerOpened() {
+        suppressUntil = SystemClock.elapsedRealtime() + 4000L;
+        StartupService s = sInstance;
+        if (s != null) {
+            s.cancelPendingInternal();
+        }
+    }
+
+    private void cancelPendingInternal() {
+        if (pendingFire != null) {
+            handler.removeCallbacks(pendingFire);
+            pendingFire = null;
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        sInstance = this;
+    }
 
     public static void ensure(Context context) {
         Context app = context.getApplicationContext();
@@ -77,6 +111,11 @@ public class StartupService extends Service {
         String pref = Prefs.getStartup(this);
         if (Prefs.NONE.equals(pref)) {
             stopSelf();
+            return;
+        }
+        // The picker was just opened by the user: the wake auto-start must not
+        // override it, even if the screen-on broadcast arrived a moment later.
+        if (SystemClock.elapsedRealtime() < suppressUntil) {
             return;
         }
         if (SystemClock.elapsedRealtime() < COLD_BOOT_GUARD_MS) {
@@ -129,6 +168,10 @@ public class StartupService extends Service {
 
     @Override
     public void onDestroy() {
+        if (sInstance == this) {
+            sInstance = null;
+        }
+        cancelPendingInternal();
         if (registered) {
             unregisterReceiver(screenOn);
             registered = false;

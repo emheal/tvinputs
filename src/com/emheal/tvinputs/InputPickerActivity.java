@@ -31,12 +31,22 @@ public class InputPickerActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(buildUi());
         StartupService.ensure(this);
+        StartupService.pickerOpened();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         refreshStart();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        // Re-launched while already alive (the common case for the remote button):
+        // the user wants the picker now, so suppress a wake auto-start.
+        StartupService.pickerOpened();
     }
 
     @Override

@@ -57,6 +57,12 @@ public abstract class HdmiActivity extends Activity {
             CURRENT = null;
         }
         super.onStop();
+        // Do not keep a hidden passthrough on the task stack: the app is a picker,
+        // so leaving an input should return the task to the picker. This is what
+        // makes the launcher (and the remote's red button) reopen the picker.
+        if (!isFinishing() && !isChangingConfigurations()) {
+            finish();
+        }
     }
 
     @Override
