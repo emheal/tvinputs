@@ -47,6 +47,15 @@ public final class Prefs {
         return null;
     }
 
+    /** Reverse of {@link #inputIdFor}, used to restore the previous input. */
+    public static Class<?> activityForInputId(String id) {
+        if (id == null) return null;
+        if (id.endsWith("/HW2")) return Hdmi1Activity.class;
+        if (id.endsWith("/HW3")) return Hdmi2Activity.class;
+        if (id.endsWith("/HW4")) return Hdmi3Activity.class;
+        return null;
+    }
+
     public static String labelFor(String value) {
         if (HDMI1.equals(value)) return "XBOX";
         if (HDMI2.equals(value)) return "Apple TV";

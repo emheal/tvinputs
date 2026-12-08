@@ -13,6 +13,9 @@ public abstract class HdmiActivity extends Activity {
     /** Input id currently on screen, or null. Same process as StartupService. */
     public static volatile String CURRENT;
 
+    /** Last input shown, kept so the picker's BACK can return to it. */
+    public static volatile String LAST;
+
     private String inputId;
     private TvView tv;
 
@@ -39,10 +42,26 @@ public abstract class HdmiActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        LAST = inputId;
         CURRENT = inputId;
         // Tune on every start so a screen that was stopped (sleep, Home) gets a
         // fresh session instead of relying on a stale one.
         tv.tune(inputId, TvContract.buildChannelUriForPassthroughInput(inputId));
+    }
+
+    @Override
+    public void onBackPressed() {
+        // The user deliberately left the input: do not offer it again when the
+        // picker is dismissed with BACK later.
+        LAST = null;
+        super.onBackPressed();
+    }
+
+    @Override
+    public void onUserLeaveHint() {
+        // Home or another app took over; forget the input as well.
+        LAST = null;
+        super.onUserLeaveHint();
     }
 
     @Override

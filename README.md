@@ -49,6 +49,11 @@ re-launch - tapping the app icon, a mapped remote button, `am start` - brings
 the picker to the front and clears any passthrough activity above it. This is
 what makes a mapped button always show the picker instead of the last input.
 
+BACK from the picker returns to the input that was on screen when the picker
+was opened (remembered in `HdmiActivity.LAST`). Going Home or leaving an input
+with BACK forgets it, so BACK from a picker opened from the home screen simply
+closes to the home screen.
+
 ## Troubleshooting
 
 Symptom: an input shows a black / "no signal" screen even though it worked the

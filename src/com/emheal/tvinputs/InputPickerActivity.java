@@ -220,6 +220,22 @@ public class InputPickerActivity extends Activity {
 
     // ------------------------------------------------------------ actions
 
+    @Override
+    public void onBackPressed() {
+        // If the picker was opened over a running input, BACK means "cancel,
+        // put me back" rather than "drop to the Fire TV home".
+        Class<?> back = Prefs.activityForInputId(HdmiActivity.LAST);
+        if (back != null) {
+            try {
+                startActivity(new Intent(this, back));
+                return;
+            } catch (Exception ignored) {
+                // fall through to the normal close
+            }
+        }
+        super.onBackPressed();
+    }
+
     private void refreshStart() {
         String v = Prefs.getStartup(this);
         if (Prefs.NONE.equals(v)) {
