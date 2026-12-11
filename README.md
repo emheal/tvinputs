@@ -1,9 +1,10 @@
 # TV Inputs (com.emheal.tvinputs)
 
 Full-screen input picker for the Fire TV Edition set: three large glass tiles
-over the wallpaper, pink focus highlight, and a split bar at the bottom
-(`SETTINGS | START WITH`). START WITH opens a small radio menu that picks which
-HDMI input is tuned when the TV wakes from standby; None is the default.
+over the wallpaper, pink focus highlight, a split bar at the bottom
+(`SETTINGS | START WITH`) and a power button in the top-right corner. START WITH
+opens a small radio menu that picks which HDMI input is tuned when the TV wakes
+from standby; None is the default.
 
 ## Build + install
 
@@ -35,6 +36,8 @@ Keystore: `<REPO>/release.jks`, alias `tvinputs`, store/key password
   When the picker is deliberately opened (launcher / remote colour button) the
   pending wake auto-start is cancelled and suppressed, so the picker wins over
   START WITH.
+- `AdminReceiver` - device administrator with `force-lock`, used only by the
+  power button.
 - `BootReceiver` - restarts the service after a reboot if a choice is set.
 - `SwitchReceiver` - optional automation hook:
   `adb shell am broadcast -a com.emheal.tvinputs.SWITCH --es input hdmi2`
@@ -53,6 +56,20 @@ BACK from the picker returns to the input that was on screen when the picker
 was opened (remembered in `HdmiActivity.LAST`). Going Home or leaving an input
 with BACK forgets it, so BACK from a picker opened from the home screen simply
 closes to the home screen.
+
+## Power button
+
+The top-right power button calls `DevicePolicyManager.lockNow()`. A TV has no
+keyguard, so Android treats that as "force the device to sleep" - the same end
+state as the remote's power key. It requires the app to be an active device
+administrator:
+
+    adb shell dpm set-active-admin com.emheal.tvinputs/.AdminReceiver
+
+If it is not active the button opens the system "add device admin" screen (or
+falls back to `PowerManager.goToSleep()` on ROMs that allow it). On this Fire TV
+the admin screen is not exposed, so activate it with the command above; the
+grant survives `adb install -r` and reboots, but a full uninstall clears it.
 
 ## Troubleshooting
 

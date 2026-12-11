@@ -1,10 +1,14 @@
 package com.emheal.tvinputs;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +27,7 @@ public class InputPickerActivity extends Activity {
 
     private TextView startSub;
     private View firstRow;
+    private View powerBtn;
     private boolean initialFocus;
 
     @Override
@@ -77,6 +82,13 @@ public class InputPickerActivity extends Activity {
         root.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        powerBtn = buildPowerButton();
+        FrameLayout.LayoutParams powerLp = new FrameLayout.LayoutParams(
+                dp(56), dp(56), Gravity.TOP | Gravity.END);
+        powerLp.topMargin = dp(26);
+        powerLp.rightMargin = dp(26);
+        root.addView(powerBtn, powerLp);
 
         TextView title = new TextView(this);
         title.setText("INPUTS");
@@ -158,7 +170,35 @@ public class InputPickerActivity extends Activity {
         hlp.topMargin = dp(30);
         column.addView(hint, hlp);
 
+        // D-pad: UP from the first input reaches the power button, DOWN returns.
+        firstRow.setId(View.generateViewId());
+        powerBtn.setNextFocusDownId(firstRow.getId());
+        firstRow.setNextFocusUpId(powerBtn.getId());
+
         return root;
+    }
+
+    private View buildPowerButton() {
+        FrameLayout button = new FrameLayout(this);
+        button.setId(View.generateViewId());
+        button.setBackgroundResource(R.drawable.power_bg);
+        button.setFocusable(true);
+        button.setClickable(true);
+        button.setContentDescription("Power off");
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_power);
+        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
+                dp(26), dp(26), Gravity.CENTER);
+        button.addView(icon, iconLp);
+
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                powerOff();
+            }
+        });
+        return button;
     }
 
     private View addRow(LinearLayout list, String title, String sub,
@@ -219,6 +259,59 @@ public class InputPickerActivity extends Activity {
     }
 
     // ------------------------------------------------------------ actions
+
+    /**
+     * Put the TV to sleep. A TV has no keyguard, so a device admin's
+     * {@code lockNow()} is the supported way to force sleep without the
+     * system-level DEVICE_POWER permission. Fall back to the hidden
+     * {@code PowerManager.goToSleep()} where the platform allows it.
+     */
+    private void powerOff() {
+        ComponentName admin = new ComponentName(this, AdminReceiver.class);
+        DevicePolicyManager dpm =
+                (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
+        if (dpm != null) {
+            if (dpm.isAdminActive(admin)) {
+                try {
+                    dpm.lockNow();
+                    return;
+                } catch (Exception ignored) {
+                    // fall through to the power-manager path
+                }
+            } else {
+                try {
+                    Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                    i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin);
+                    i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                            "Lets the Power button put the TV to sleep.");
+                    startActivity(i);
+                    Toast.makeText(this,
+                            "Enable TV Inputs as a device admin, then press Power again",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                } catch (Exception ignored) {
+                    // this build has no device-admin UI; rely on the fallback
+                }
+            }
+        }
+        if (tryGoToSleep()) {
+            return;
+        }
+        Toast.makeText(this, "Power off is not permitted on this device",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean tryGoToSleep() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm == null) return false;
+            pm.getClass().getMethod("goToSleep", long.class)
+                    .invoke(pm, SystemClock.uptimeMillis());
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 
     @Override
     public void onBackPressed() {
