@@ -22,7 +22,9 @@ Keystore: `<REPO>/release.jks`, alias `tvinputs`, store/key password
 ## How it works
 
 - `InputPickerActivity` - the UI. Three tiles tune HDMI 1/2/3 via `TvView`.
-  The split bar opens Settings or the START WITH menu.
+  The split bar opens Settings or the START WITH menu. The top-left shows the
+  current time and date (system locale and 12/24-hour setting), refreshed at
+  each minute boundary.
 - `StartupDialog` - radio menu (None / XBOX / Apple TV / Nintendo Switch 2),
   one choice at a time, stored in SharedPreferences (`tv_inputs`).
 - `Hdmi1/2/3Activity` - host one passthrough input

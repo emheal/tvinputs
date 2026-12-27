@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.Gravity;
@@ -19,6 +21,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /**
  * Full screen picker: centred INPUTS title, one wide glass row per HDMI input
  * and a final row split into SETTINGS and START WITH.
@@ -26,10 +32,21 @@ import android.widget.Toast;
 public class InputPickerActivity extends Activity {
 
     private TextView startSub;
+    private TextView clockTime;
+    private TextView clockDate;
     private View firstRow;
     private View powerBtn;
     private View screenOffBtn;
     private boolean initialFocus;
+
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() {
+        @Override
+        public void run() {
+            updateClock();
+            scheduleClockTick();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +61,13 @@ public class InputPickerActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStart();
+        startClock();
+    }
+
+    @Override
+    protected void onPause() {
+        stopClock();
+        super.onPause();
     }
 
     @Override
@@ -75,6 +99,13 @@ public class InputPickerActivity extends Activity {
         root.addView(bg, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout clock = buildClock();
+        FrameLayout.LayoutParams clockLp = new FrameLayout.LayoutParams(
+                dp(220), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+        clockLp.topMargin = dp(26);
+        clockLp.leftMargin = dp(26);
+        root.addView(clock, clockLp);
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -190,6 +221,59 @@ public class InputPickerActivity extends Activity {
         powerBtn.setNextFocusDownId(offId);
 
         return root;
+    }
+
+    private LinearLayout buildClock() {
+        LinearLayout block = new LinearLayout(this);
+        block.setOrientation(LinearLayout.VERTICAL);
+
+        clockTime = new TextView(this);
+        clockTime.setTextSize(28);
+        clockTime.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        clockTime.setTextColor(Color.WHITE);
+        clockTime.setIncludeFontPadding(false);
+        clockTime.setLetterSpacing(0.01f);
+        block.addView(clockTime);
+
+        clockDate = new TextView(this);
+        clockDate.setTextSize(13);
+        clockDate.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        clockDate.setTextColor(0xA6FFFFFF);
+        clockDate.setIncludeFontPadding(false);
+        clockDate.setLetterSpacing(0.015f);
+        LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        dateLp.topMargin = dp(2);
+        block.addView(clockDate, dateLp);
+
+        return block;
+    }
+
+    private void startClock() {
+        clockHandler.removeCallbacks(clockTick);
+        updateClock();
+        scheduleClockTick();
+    }
+
+    private void stopClock() {
+        clockHandler.removeCallbacks(clockTick);
+    }
+
+    private void scheduleClockTick() {
+        long now = System.currentTimeMillis();
+        // Refresh just after the next minute boundary.
+        clockHandler.removeCallbacks(clockTick);
+        clockHandler.postDelayed(clockTick, 60000L - (now % 60000L) + 50L);
+    }
+
+    private void updateClock() {
+        Date now = new Date();
+        clockTime.setText(android.text.format.DateFormat.getTimeFormat(this).format(now));
+        String pattern = android.text.format.DateFormat.getBestDateTimePattern(
+                Locale.getDefault(), "EEE d MMM");
+        String date = new SimpleDateFormat(pattern, Locale.getDefault()).format(now);
+        clockDate.setText(date.replace(", ", " ").replace(",", " "));
     }
 
     private View buildPowerButton() {
