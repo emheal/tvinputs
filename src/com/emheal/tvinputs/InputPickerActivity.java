@@ -28,6 +28,7 @@ public class InputPickerActivity extends Activity {
     private TextView startSub;
     private View firstRow;
     private View powerBtn;
+    private View screenOffBtn;
     private boolean initialFocus;
 
     @Override
@@ -84,11 +85,19 @@ public class InputPickerActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         powerBtn = buildPowerButton();
-        FrameLayout.LayoutParams powerLp = new FrameLayout.LayoutParams(
-                dp(56), dp(56), Gravity.TOP | Gravity.END);
-        powerLp.topMargin = dp(26);
-        powerLp.rightMargin = dp(26);
-        root.addView(powerBtn, powerLp);
+        screenOffBtn = buildScreenOffButton();
+        LinearLayout corner = new LinearLayout(this);
+        corner.setOrientation(LinearLayout.VERTICAL);
+        corner.addView(powerBtn, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        LinearLayout.LayoutParams offLp = new LinearLayout.LayoutParams(dp(56), dp(56));
+        offLp.topMargin = dp(12);
+        corner.addView(screenOffBtn, offLp);
+        FrameLayout.LayoutParams cornerLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        cornerLp.topMargin = dp(26);
+        cornerLp.rightMargin = dp(26);
+        root.addView(corner, cornerLp);
 
         TextView title = new TextView(this);
         title.setText("INPUTS");
@@ -170,34 +179,53 @@ public class InputPickerActivity extends Activity {
         hlp.topMargin = dp(30);
         column.addView(hint, hlp);
 
-        // D-pad: UP from the first input reaches the power button, DOWN returns.
+        // D-pad: UP from the first input reaches the screen-off button, UP
+        // again the power button; DOWN walks back the same way.
         firstRow.setId(View.generateViewId());
-        powerBtn.setNextFocusDownId(firstRow.getId());
-        firstRow.setNextFocusUpId(powerBtn.getId());
+        int offId = screenOffBtn.getId();
+        int powerId = powerBtn.getId();
+        firstRow.setNextFocusUpId(offId);
+        screenOffBtn.setNextFocusUpId(powerId);
+        screenOffBtn.setNextFocusDownId(firstRow.getId());
+        powerBtn.setNextFocusDownId(offId);
 
         return root;
     }
 
     private View buildPowerButton() {
-        FrameLayout button = new FrameLayout(this);
-        button.setId(View.generateViewId());
-        button.setBackgroundResource(R.drawable.power_bg);
-        button.setFocusable(true);
-        button.setClickable(true);
-        button.setContentDescription("Power off");
-
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.ic_power);
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
-                dp(26), dp(26), Gravity.CENTER);
-        button.addView(icon, iconLp);
-
-        button.setOnClickListener(new View.OnClickListener() {
+        return roundButton(R.drawable.ic_power, "Power off", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 powerOff();
             }
         });
+    }
+
+    private View buildScreenOffButton() {
+        return roundButton(R.drawable.ic_screen_off, "Screen off",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        screenOff();
+                    }
+                });
+    }
+
+    private View roundButton(int iconRes, String desc, View.OnClickListener click) {
+        FrameLayout button = new FrameLayout(this);
+        button.setId(View.generateViewId());
+        button.setBackgroundResource(R.drawable.power_bg);
+        button.setFocusable(true);
+        button.setClickable(true);
+        button.setContentDescription(desc);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
+                dp(26), dp(26), Gravity.CENTER);
+        button.addView(icon, iconLp);
+
+        button.setOnClickListener(click);
         return button;
     }
 
@@ -256,6 +284,25 @@ public class InputPickerActivity extends Activity {
 
         row.setTag(s);
         return row;
+    }
+
+    /**
+     * Switch the panel backlight off and hand the foreground to a black,
+     * key-catching activity. Audio from whatever is playing keeps going; any
+     * remote key brings the picture back to the app that was underneath.
+     */
+    private void screenOff() {
+        try {
+            Intent i = new Intent(this, ScreenOffActivity.class);
+            // Run the dark screen in its own task so that closing the picker
+            // leaves the app that was playing underneath as the task to
+            // return to when the screen wakes.
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(i);
+            finishAndRemoveTask();
+        } catch (Exception ignored) {
+            // stay in the picker
+        }
     }
 
     // ------------------------------------------------------------ actions

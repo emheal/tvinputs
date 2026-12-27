@@ -2,9 +2,9 @@
 
 Full-screen input picker for the Fire TV Edition set: three large glass tiles
 over the wallpaper, pink focus highlight, a split bar at the bottom
-(`SETTINGS | START WITH`) and a power button in the top-right corner. START WITH
-opens a small radio menu that picks which HDMI input is tuned when the TV wakes
-from standby; None is the default.
+(`SETTINGS | START WITH`) and power / screen-off buttons stacked in the
+top-right corner. START WITH opens a small radio menu that picks which HDMI
+input is tuned when the TV wakes from standby; None is the default.
 
 ## Build + install
 
@@ -38,6 +38,8 @@ Keystore: `<REPO>/release.jks`, alias `tvinputs`, store/key password
   START WITH.
 - `AdminReceiver` - device administrator with `force-lock`, used only by the
   power button.
+- `ScreenOffActivity` / `DisplayBacklight` - black, key-catching activity that
+  switches the panel backlight off, letting background audio keep playing.
 - `BootReceiver` - restarts the service after a reboot if a choice is set.
 - `SwitchReceiver` - optional automation hook:
   `adb shell am broadcast -a com.emheal.tvinputs.SWITCH --es input hdmi2`
@@ -70,6 +72,29 @@ If it is not active the button opens the system "add device admin" screen (or
 falls back to `PowerManager.goToSleep()` on ROMs that allow it). On this Fire TV
 the admin screen is not exposed, so activate it with the command above; the
 grant survives `adb install -r` and reboots, but a full uninstall clears it.
+
+## Screen off button
+
+The round button below the power button turns the panel backlight off while
+leaving the TV awake, so music from apps with background playback keeps going
+in the dark. Volume keys stay live; any other remote key (or a touch) restores
+the user's brightness and returns to the app that was underneath the picker.
+Power still puts the TV to sleep. The picker finishes and its task is removed
+so that waking returns to the previous app, not to the picker.
+
+Android has no public API for this. `DisplayBacklight` uses a local copy of
+LSPosed's `HiddenApiBypass` (Apache-2.0, under `src/org/lsposed/hiddenapibypass`)
+to bypass hidden-API checks and call the hidden
+`SurfaceControl.setDisplayBrightness(token, -1)`; `-1` is the composer's
+"backlight off" value. Brightness is restored from
+`Settings.System.SCREEN_BRIGHTNESS` (or `screen_brightness_float`). The MediaTek
+composer on this TV accepts the call; if a different ROM refuses it, the screen
+still stays black (dimmed) and any key brings it back.
+
+Limitation: opening the picker already stops a running HDMI input
+(`HdmiActivity` resets its `TvView` session in `onStop()`), so screen off cannot
+keep HDMI audio alive. It is meant for Fire TV apps such as Spotify or Amazon
+Music that keep playing in the background, not for HDMI sources.
 
 ## Troubleshooting
 

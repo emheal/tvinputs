@@ -29,6 +29,11 @@ javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" \
     -d "$P/build/classes" \
     $(find "$P/src" "$P/build/gen" -name '*.java')
 
+# The dalvik.system.VMRuntime / sun.misc.Unsafe sources are compile-time
+# stand-ins for the boot-classpath classes used by HiddenApiBypass.
+rm -f "$P/build/classes/dalvik/system/VMRuntime.class" \
+      "$P/build/classes/sun/misc/Unsafe.class"
+
 "$BT/d8" --min-api 26 --lib "$JAR" --output "$P/build/dex" \
     $(find "$P/build/classes" -name '*.class')
 
