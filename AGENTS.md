@@ -40,6 +40,11 @@ device.
 - **ADB:** wireless at `<TV_IP>:5555`. Authorize prompt was accepted on
   this Mac; if offline/sleeping, wake the TV and check `adb devices -l`, or
   `adb connect <TV_IP>:5555`. Don't assume a new IP without checking.
+- **Audio output:** HDMI 2 (eARC) + optical only; no 3.5 mm/headphone output.
+  Owner's speakers are Logitech Z407 2.1 (3.5 mm AUX on the subwoofer,
+  Bluetooth, micro-USB, wireless control dial). Preferred wired path: TV
+  optical -> FiiO D03K optical DAC -> Z407 AUX; set TV Digital Audio Format
+  to PCM (D03K does not decode Dolby/DTS).
 - **It is the owner's real TV in their home.** Do not reboot, change system
   settings/timezone/locale, uninstall user apps, or leave it on a test screen
   without a good reason. Prefer silent/zero-volume test audio and uninstall any
