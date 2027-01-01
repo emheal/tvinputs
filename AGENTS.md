@@ -13,7 +13,9 @@ device.
   build or install steps, new TV/OS quirks, behavioral changes, new commands,
   or new design conventions. Only add stable facts useful to future chats -
   not transient task state, and no passwords or secrets beyond what is already
-  required by the local build.
+  required by the local build. Never include personal details: LAN IPs, local
+  home paths/usernames, serial numbers, MAC addresses, or tokens. Use
+  placeholders like `<TV_IP>`.
 - If the user gives you a new fact about the TV or project that belongs here,
   add it to the relevant section and commit it with the other changes.
 
@@ -22,9 +24,9 @@ device.
 - **What it is:** Full-screen HDMI input picker + power/date-time/screen-off
   controls for the owner's Fire TV Edition set. Android app package
   `com.emheal.tvinputs`.
-- **Workspace:** `<REPO>` (previously `<REPO>`;
-  `build.sh` is now path-relative).
-- **Git:** `origin` = `https://github.com/<owner>/tvinputs.git`, branch `main`.
+- **Workspace:** local repo checkout (previously `<REPO>`; `build.sh` is
+  path-relative).
+- **Git:** `origin` = private GitHub repo (see `git remote -v`), branch `main`.
 - **Current release:** 1.8 (versionCode 9). Bump both in `AndroidManifest.xml`
   for user-visible changes.
 - **Approach:** Keep it simple, GUI-friendly on a TV with a D-pad, and
@@ -37,8 +39,9 @@ device.
 - **OS:** Fire OS 8 / Android 11 (SDK 30), non-rooted (`ro.debuggable=0`).
   Do not rely on root, `/sys` writes, or system private storage.
 - **Locale:** `en_GB`, 24-hour time currently enabled.
-- **ADB:** wireless at `<TV_IP>:5555`. Authorize prompt was accepted on
-  this Mac; if offline/sleeping, wake the TV and check `adb devices -l`, or
+- **ADB:** wireless at `<TV_IP>:5555` (ask the owner or check the TV's network
+  screen; do not commit the real IP). Authorize prompt was accepted on this
+  Mac; if offline/sleeping, wake the TV and check `adb devices -l`, or
   `adb connect <TV_IP>:5555`. Don't assume a new IP without checking.
 - **Audio output:** HDMI 2 (eARC) + optical only; no 3.5 mm/headphone output.
   Owner's speakers are Logitech Z407 2.1 (3.5 mm AUX on the subwoofer,
