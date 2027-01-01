@@ -214,6 +214,8 @@ adb shell dumpsys tv_input | grep -c 'HdmiInputService/HW2'
 
 ## File map
 
+- `app-icon.svg` - square project logo matching the app's launcher icon
+  (`res/drawable/ic_input.xml`); also used as the OpenCode/Rune project icon.
 - `AndroidManifest.xml` - activities, permissions, device admin, version.
 - `src/com/emheal/tvinputs/InputPickerActivity.java` - picker UI, clock,
   focus, power/screen-off actions, settings/startup dialog launch.

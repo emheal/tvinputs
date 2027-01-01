@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>TV Inputs</title>
+  <rect width="64" height="64" fill="#FF4FA3"/>
+  <rect x="8" y="21" width="48" height="22" fill="#121216"/>
+  <path d="M19.1,29.7H32.5v-5.1L43.5,32l-11,7.4v-5.1H19.1z" fill="#FFFFFF"/>
+</svg>
