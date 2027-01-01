@@ -1,11 +1,11 @@
 #!/bin/sh
-# Build and sign TV Inputs. Run: sh <REPO>/build.sh
+# Build and sign TV Inputs. Run from anywhere: sh build.sh
 set -e
 
 export LC_ALL=C
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 export PATH="$JAVA_HOME/bin:$PATH"
-P="$HOME/tvinputs"
+P="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 BT="$HOME/Library/Android/sdk/build-tools/34.0.0"
 JAR="$HOME/Library/Android/sdk/platforms/android-34/android.jar"
 KS="$P/release.jks"

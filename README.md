@@ -8,16 +8,16 @@ input is tuned when the TV wakes from standby; None is the default.
 
 ## Build + install
 
-    sh <REPO>/build.sh
+    sh build.sh
     adb connect <TV_IP>:5555
-    adb install -r <REPO>/build/app-signed.apk
+    adb install -r build/app-signed.apk
     adb shell appops set com.emheal.tvinputs SYSTEM_ALERT_WINDOW allow
 
 `SYSTEM_ALERT_WINDOW` must be granted (the appop above) or Android 11 blocks the
 app from launching an input from the background when the screen wakes.
 
-Keystore: `<REPO>/release.jks`, alias `tvinputs`, store/key password
-`tvinputs`. Keep it - updates only work with this exact key.
+Keystore: `release.jks` in the project root, alias `tvinputs`, store/key
+password kept locally. Keep it - updates only work with this exact key.
 
 ## How it works
 
