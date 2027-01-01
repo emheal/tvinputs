@@ -12,10 +12,9 @@ device.
 - Update `AGENTS.md` when a durable fact changes: new release/version, changed
   build or install steps, new TV/OS quirks, behavioral changes, new commands,
   or new design conventions. Only add stable facts useful to future chats -
-  not transient task state, and no passwords or secrets beyond what is already
-  required by the local build. Never include personal details: LAN IPs, local
-  home paths/usernames, serial numbers, MAC addresses, or tokens. Use
-  placeholders like `<TV_IP>`.
+  not transient task state. Never commit passwords, keys, or other secrets.
+  Never include personal details: LAN IPs, local home paths/usernames, serial
+  numbers, MAC addresses, or tokens. Use placeholders like `<TV_IP>`.
 - If the user gives you a new fact about the TV or project that belongs here,
   add it to the relevant section and commit it with the other changes.
 
@@ -89,9 +88,10 @@ adb shell dpm set-active-admin com.emheal.tvinputs/.AdminReceiver
 - **No Gradle.** Custom script: `sh build.sh` (works from any directory).
 - Uses Homebrew OpenJDK 17 and Android SDK `build-tools/34.0.0` +
   `platforms/android-34/android.jar`. `minSdkVersion=26`, `targetSdkVersion=30`.
-- **Keystore:** `release.jks` in repo root, alias `tvinputs`, store/key
-  password kept locally. Never lose or replace it; updates only work with the
-  same key.
+- **Keystore (local only):** `~/.config/tvinputs/release.jks`, alias
+  `tvinputs`; password in `~/.config/tvinputs/keystore.pass` (or
+  `TVINPUTS_KEYSTORE` / `TVINPUTS_KS_PASS`). Never commit the keystore or
+  password. Keep it safe; updates only work with the same key.
 - `build.sh` compiles everything in `src/`, deletes the compile-time stub
   classes `build/classes/dalvik/system/VMRuntime.class` and
   `build/classes/sun/misc/Unsafe.class` (they shadow boot-classpath classes),
@@ -228,4 +228,4 @@ adb shell dumpsys tv_input | grep -c 'HdmiInputService/HW2'
   (Apache-2.0).
 - `res/drawable*`, `res/xml`, `res/values` - UI assets/styles.
 - `design/`, `docs/` - SVG mockup and design reference.
-- `build.sh`, `README.md`, `release.jks`.
+- `build.sh`, `README.md`.

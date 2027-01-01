@@ -8,8 +8,15 @@ export PATH="$JAVA_HOME/bin:$PATH"
 P="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 BT="$HOME/Library/Android/sdk/build-tools/34.0.0"
 JAR="$HOME/Library/Android/sdk/platforms/android-34/android.jar"
-KS="$P/release.jks"
-KS_PASS="${TVINPUTS_KS_PASS:?set TVINPUTS_KS_PASS}"
+KS="${TVINPUTS_KEYSTORE:-$HOME/.config/tvinputs/release.jks}"
+if [ -n "${TVINPUTS_KS_PASS:-}" ]; then
+    KS_PASS="$TVINPUTS_KS_PASS"
+elif [ -r "$HOME/.config/tvinputs/keystore.pass" ]; then
+    KS_PASS="$(cat "$HOME/.config/tvinputs/keystore.pass")"
+else
+    echo "Set TVINPUTS_KS_PASS or create ~/.config/tvinputs/keystore.pass" >&2
+    exit 1
+fi
 
 rm -rf "$P/build"
 mkdir -p "$P/build/flat" "$P/build/gen" "$P/build/classes" "$P/build/dex"
@@ -43,6 +50,7 @@ cp "$P/build/app-unsigned.apk" "$P/build/app.apk"
 "$BT/zipalign" -f 4 "$P/build/app.apk" "$P/build/app-aligned.apk"
 
 if [ ! -f "$KS" ]; then
+    mkdir -p "$(dirname "$KS")"
     keytool -genkeypair -keystore "$KS" -alias tvinputs \
         -keyalg RSA -keysize 2048 -validity 10000 \
         -storepass "$KS_PASS" -keypass "$KS_PASS" \

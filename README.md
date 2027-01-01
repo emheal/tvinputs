@@ -16,8 +16,11 @@ input is tuned when the TV wakes from standby; None is the default.
 `SYSTEM_ALERT_WINDOW` must be granted (the appop above) or Android 11 blocks the
 app from launching an input from the background when the screen wakes.
 
-Keystore: `release.jks` in the project root, alias `tvinputs`, store/key
-password kept locally. Keep it - updates only work with this exact key.
+Signing: the keystore and password are **not** stored in this repository.
+Put the keystore at `~/.config/tvinputs/release.jks` and the password in
+`~/.config/tvinputs/keystore.pass` (or set `TVINPUTS_KEYSTORE` and
+`TVINPUTS_KS_PASS`). Keep the original key safe: updates to an installed copy
+only work with the same signing key.
 
 ## How it works
 
