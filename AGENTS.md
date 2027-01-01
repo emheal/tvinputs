@@ -45,6 +45,11 @@ device.
   Bluetooth, micro-USB, wireless control dial). Preferred wired path: TV
   optical -> FiiO D03K optical DAC -> Z407 AUX; set TV Digital Audio Format
   to PCM (D03K does not decode Dolby/DTS).
+- **USB audio out is disabled on this TV:** `/vendor/lib/hw/audio.usb.default.so`
+  exists, but the `usb_audio_policy_configuration.xml` include is commented out
+  in `/vendor/etc/audio_policy_configuration.xml`, and `dumpsys media.audio_policy`
+  exposes no USB output. Z407 USB audio therefore cannot be selected on stock
+  firmware (non-rooted).
 - **It is the owner's real TV in their home.** Do not reboot, change system
   settings/timezone/locale, uninstall user apps, or leave it on a test screen
   without a good reason. Prefer silent/zero-volume test audio and uninstall any
