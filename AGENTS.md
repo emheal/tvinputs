@@ -48,8 +48,10 @@ device.
 - **USB audio out is disabled on this TV:** `/vendor/lib/hw/audio.usb.default.so`
   exists, but the `usb_audio_policy_configuration.xml` include is commented out
   in `/vendor/etc/audio_policy_configuration.xml`, and `dumpsys media.audio_policy`
-  exposes no USB output. Z407 USB audio therefore cannot be selected on stock
-  firmware (non-rooted).
+  exposes no USB output. A Z407 plugged into the TV USB port does enumerate
+  (Logitech 1133:2636, ALSA card 4 `USB-Audio - Logi Z407`), but AudioPolicy
+  still lists only Bluetooth/HDMI/SPDIF/speaker — no USB route. Z407 USB audio
+  therefore cannot be selected on stock firmware (non-rooted).
 - **It is the owner's real TV in their home.** Do not reboot, change system
   settings/timezone/locale, uninstall user apps, or leave it on a test screen
   without a good reason. Prefer silent/zero-volume test audio and uninstall any
