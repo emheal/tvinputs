@@ -4,6 +4,19 @@ Persistent notes for anyone (human or agent) working on this project or
 controlling the TV it runs on. Read this before changing code or touching the
 device.
 
+## Maintaining this file
+
+- Every new chat in this workspace should read this file automatically, but it
+  will not be edited automatically unless asked. Treat keeping it up to date as
+  part of finishing any task here.
+- Update `AGENTS.md` when a durable fact changes: new release/version, changed
+  build or install steps, new TV/OS quirks, behavioral changes, new commands,
+  or new design conventions. Only add stable facts useful to future chats -
+  not transient task state, and no passwords or secrets beyond what is already
+  required by the local build.
+- If the user gives you a new fact about the TV or project that belongs here,
+  add it to the relevant section and commit it with the other changes.
+
 ## Project
 
 - **What it is:** Full-screen HDMI input picker + power/date-time/screen-off
